@@ -1,0 +1,126 @@
+package App;
+
+import java.util.Scanner;
+
+/**
+ * ModuloFreteComDescontos
+ * Programa didático que calcula valor de frete com desconto por tipo de cliente.
+ *
+ * - Lê entradas como String e converte para double (aceitando vírgula ou ponto).
+ * - Valida entrada (não aceita valores negativos).
+ * - Usa switch para definir a alíquota de desconto por tipo de cliente.
+ * - Exibe relatório formatado com System.out.printf.
+ */
+public class SistemaCalculoFretecomDesconto {
+
+    // Método utilitário: lê um double (aceita vírgula ou ponto) e valida >= 0
+    private static double lerDoublePositivo(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String line = sc.nextLine().trim().replace(",", "."); // aceita vírgula
+            if (line.isEmpty()) {
+                System.out.println("Entrada vazia. Tente novamente.");
+                continue;
+            }
+            try {
+                double val = Double.parseDouble(line);
+                if (val < 0) {
+                    System.out.println("Valor inválido: não pode ser negativo. Tente novamente.");
+                    continue;
+                }
+                return val;
+            } catch (NumberFormatException e) {
+                System.out.println("Formato inválido. Use apenas números (ex: 12.50 ou 12,50).");
+            }
+        }
+    }
+
+    // Método utilitário: lê um inteiro positivo (ex.: quantidade ou opção do menu)
+    private static int lerIntOpcao(Scanner sc, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            String line = sc.nextLine().trim();
+            if (line.isEmpty()) {
+                System.out.println("Entrada vazia. Tente novamente.");
+                continue;
+            }
+            try {
+                int val = Integer.parseInt(line);
+                if (val < min || val > max) {
+                    System.out.printf("Escolha inválida. Digite um número entre %d e %d.%n", min, max);
+                    continue;
+                }
+                return val;
+            } catch (NumberFormatException e) {
+                System.out.println("Formato inválido. Digite um número inteiro.");
+            }
+        }
+    }
+
+    // Retorna o percentual de desconto com base no tipo de cliente
+    private static double obterDescontoPorTipo(int tipoCliente) {
+        switch (tipoCliente) {
+            case 1: // Regular
+                return 0.0;
+            case 2: // Fidelidade
+                return 5.0;
+            case 3: // Premium
+                return 10.0;
+            case 4: // Corporativo
+                return 15.0;
+            default:
+                return 0.0; // fallback (não deve ocorrer com validação)
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== Módulo de Cálculo de Frete com Descontos por Tipo de Cliente ===");
+
+        // 1) Dados do cliente/operacao
+        System.out.print("Nome do cliente: ");
+        String nomeCliente = sc.nextLine().trim();
+        if (nomeCliente.isEmpty()) { // validação simples do nome
+            nomeCliente = "Cliente sem nome";
+        }
+
+        System.out.println("\nTipos de cliente:");
+        System.out.println("  1 - Regular (0%)");
+        System.out.println("  2 - Fidelidade (5%)");
+        System.out.println("  3 - Premium (10%)");
+        System.out.println("  4 - Corporativo (15%)");
+        int tipoCliente = lerIntOpcao(sc, "Escolha o tipo de cliente (1-4): ", 1, 4);
+
+        // 2) Leitura de dados numéricos (distância e tarifa por km)
+        double distanciaKm = lerDoublePositivo(sc, "Distância percorrida (km): ");
+        double valorPorKm  = lerDoublePositivo(sc, "Valor por km (R$): ");
+
+        // 3) Cálculos
+        final double descontoPct = obterDescontoPorTipo(tipoCliente);
+
+        double custoBase = distanciaKm * valorPorKm;
+        double valorDesconto = custoBase * (descontoPct / 100.0);
+        double valorFinal = custoBase - valorDesconto;
+
+        // (Opcional) você poderia aplicar um mínimo de frete:
+        // final double MINIMO_FRETE = 10.0;
+        // valorFinal = Math.max(valorFinal, MINIMO_FRETE);
+
+        // 4) Saída formatada com printf (duas casas decimais)
+        System.out.println("\n--- Relatório de Frete ---");
+        System.out.printf("Cliente: %s%n", nomeCliente);
+        System.out.printf("Tipo de cliente: %d (Desconto: %.0f%%)%n", tipoCliente, descontoPct);
+        System.out.printf("Distância (km): %.2f%n", distanciaKm);
+        System.out.printf("Valor por km: R$ %.2f%n", valorPorKm);
+        System.out.printf("Custo base (km * R$/km): R$ %.2f%n", custoBase);
+        System.out.printf("Desconto aplicado: R$ %.2f%n", valorDesconto);
+        System.out.printf("VALOR FINAL A PAGAR: R$ %.2f%n", valorFinal);
+
+        // Mensagem final amigável
+        System.out.printf("%nResumo: %s deve pagar R$ %.2f pelo frete.%n",
+                          nomeCliente, valorFinal);
+
+        sc.close();
+    }
+}
